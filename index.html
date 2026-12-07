@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiVida online</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 25px;
+            background-color: #f4f6f9;
+            color: #111;
+        }
+        .contenedor-principal {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+        .encabezado-marca {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .titulo-grande {
+            font-size: 46px;
+            font-weight: bold;
+            color: #111;
+            line-height: 1;
+        }
+        .subtitulo-pequeno {
+            font-size: 16px;
+            font-weight: normal;
+            color: #555;
+        }
+        .imagen-portada {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+        .barra-acciones-superiores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 14px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #dce3ec;
+        }
+        .btn-acceso {
+            padding: 12px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid #007bff;
+            background: #fff;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-acceso:hover {
+            background: #007bff;
+            color: #fff;
+            box-shadow: 0 0 16px rgba(0, 123, 255, 0.65);
+            transform: scale(1.03);
+        }
+        .inicio-perfiles-marca {
+            font-size: 12px;
+            color: #666;
+            margin: 14px 0 10px 0;
+        }
+        .lista-perfiles {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .tarjeta-perfil {
+            background: #fff;
+            border: 2px solid #d5dde7;
+            border-radius: 10px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .tarjeta-perfil:hover {
+            border-color: #007bff;
+            box-shadow: 0 0 16px rgba(0, 123, 255, 0.45);
+        }
+        .cabecera-tarjeta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .titulo-rol-medico {
+            font-size: 26px;
+            font-weight: bold;
+            color: #16a34a;
+            margin: 0;
+        }
+        .titulo-rol-paciente {
+            font-size: 26px;
+            font-weight: bold;
+            color: #007bff;
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.35);
+            margin: 0;
+        }
+        .controles-orden {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-orden {
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #b8c4d0;
+            border-radius: 6px;
+            background: #f8fafc;
+            color: #111;
+            cursor: pointer;
+        }
+        .btn-orden:hover {
+            background: #e2e8f0;
+        }
+        .resumen-compacto {
+            margin-top: 10px;
+            font-size: 15px;
+            color: #222;
+        }
+        .detalle-expandido {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e5ebf2;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .tarjeta-perfil.expandida .detalle-expandido {
+            display: block;
+        }
+        .dato-fila {
+            margin-bottom: 8px;
+        }
+        .dato-etiqueta {
+            font-weight: bold;
+            color: #333;
+        }
+        .dato-fosfo {
+            color: #39ff14;
+            background: #14181f;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.75);
+            display: inline-block;
+        }
+        .btn-contacto-accion {
+            margin-top: 12px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid #007bff;
+            background: #fff;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .btn-contacto-accion:hover:not(:disabled) {
+            background: #007bff;
+            color: #fff;
+            box-shadow: 0 0 14px rgba(0, 123, 255, 0.6);
+        }
+        .btn-contacto-accion:disabled {
+            background: #e5e7eb;
+            color: #6b7280;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+        .estado-contacto {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .simulador-correo {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fff;
+            border: 1px solid #dce3ec;
+            border-radius: 10px;
+            display: none;
+        }
+        .simulador-correo.visible {
+            display: block;
+        }
+        .btn-gracias {
+            margin-top: 10px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid #16a34a;
+            background: #39ff14;
+            color: #000;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-principal">
+    <div class="encabezado-marca">
+        <span class="titulo-grande">MiVida</span>
+        <span class="subtitulo-pequeno">online</span>
+    </div>
+
+    <img src="aquí va el nombre de la imagen" alt="MiVida online" class="imagen-portada">
+
+    <div class="barra-acciones-superiores">
+        <button type="button" class="btn-acceso" onclick="irAIniciarSesion()">Iniciar sesión</button>
+        <div id="estadoSesionActual" class="estado-contacto"></div>
+    </div>
+
+    <div class="inicio-perfiles-marca">aquí comienzan los perfiles</div>
+    <div id="contenedorPerfiles" class="lista-perfiles"></div>
+
+    <div id="bandejaCorreoSimulada" class="simulador-correo">
+        <div class="dato-etiqueta">Bandeja de correo del contacto recibido:</div>
+        <pre id="contenidoCorreoSimulado" style="white-space: pre-wrap; font-family: Arial, sans-serif; margin: 10px 0;"></pre>
+        <button type="button" id="btnGraciasCorreo" class="btn-gracias" onclick="confirmarGraciasDesdeCorreo()">Gracias</button>
+    </div>
+</div>
+
+<script>
+    const ENLACE_INICIAR_SESION = "aquí va enlace";
+
+    const estadoSistema = {
+        perfiles: [],
+        usuarioActual: null,
+        hilosBloqueados: {},
+        ultimoHiloPendiente: null
+    };
+
+    function irAIniciarSesion() {
+        window.location.href = ENLACE_INICIAR_SESION;
+    }
+
+    function decodificarBase64Utf8(textoBase64) {
+        const normalizado = decodeURIComponent(textoBase64);
+        return decodeURIComponent(escape(atob(normalizado)));
+    }
+
+    function normalizarPerfil(raw, indice) {
+        if (!raw || typeof raw !== "object") {
+            return null;
+        }
+        const rolDetectado = String(raw.rol || raw.tipoUsuario || raw.perfil || "").toLowerCase();
+        const esMedico = rolDetectado.includes("med");
+        const esPaciente = rolDetectado.includes("pac");
+        if (!esMedico && !esPaciente) {
+            return null;
+        }
+
+        const idBase = raw.id || raw.correoElectronico || raw.correo || ("perfil_" + indice);
+        const nombre = String(raw.nombreCompleto || raw.nombre || "").trim();
+        const correo = String(raw.correoElectronico || raw.correo || "").trim();
+        const direccion = String(raw.direccionMaps || raw.direccion || "").trim();
+        const mostrarDireccion = raw.mostrarDireccionEnPerfil === true || raw.mostrarDireccion === true;
+        const telefono = String(raw.telefono10Digitos || raw.telefono || "").trim();
+        const mostrarTelefono = raw.mostrarTelefonoEnPerfil === true || raw.mostrarTelefono === true;
+
+        if (esMedico) {
+            const pdfNombre = String(raw.cedulaPdfNombre || raw.cedulaPdf || "").trim();
+            const pdfValido = raw.cedulaPdfValido === true || pdfNombre.length > 0;
+            const cedulaNum = String(raw.cedula7Digitos || raw.cedulaNumero || raw.cedula || "").trim();
+            return {
+                id: String(idBase),
+                rol: "medico",
+                nombre: nombre,
+                correo: correo,
+                direccion: mostrarDireccion ? direccion : "",
+                telefono: mostrarTelefono ? telefono : "",
+                descripcionServicios: String(raw.descripcionServicios || raw.descripcion || "").trim(),
+                tarifaHoraMXN: String(raw.tarifaHoraMXN || raw.tarifa || "").trim(),
+                tieneCedulaPdf: pdfValido,
+                cedulaNumero: cedulaNum
+            };
+        }
+
+        return {
+            id: String(idBase),
+            rol: "paciente",
+            nombre: nombre,
+            correo: correo,
+            direccion: mostrarDireccion ? direccion : "",
+            edad: String(raw.edad || "").trim(),
+            sexo: String(raw.sexo || "").trim(),
+            nacionalidad: String(raw.nacionalidad || "").trim(),
+            padecimientos: String(raw.descripcionPadecimientos || raw.padecimientos || raw.descripcion || "").trim()
+        };
+    }
+
+    function extraerRegistrosDesdeParametrosUrl() {
+        const encontrados = [];
+        const params = new URLSearchParams(window.location.search);
+
+        const paramDatos = params.get("datos");
+        if (paramDatos) {
+            try {
+                const jsonTexto = decodificarBase64Utf8(paramDatos);
+                const parsed = JSON.parse(jsonTexto);
+                if (Array.isArray(parsed)) {
+                    parsed.forEach(function(item) { encontrados.push(item); });
+                } else if (parsed && typeof parsed === "object") {
+                    encontrados.push(parsed);
+                }
+            } catch (e) {
+            }
+        }
+
+        const paramPerfiles = params.get("perfiles");
+        if (paramPerfiles) {
+            try {
+                const jsonPerfiles = decodificarBase64Utf8(paramPerfiles);
+                const parsedPerfiles = JSON.parse(jsonPerfiles);
+                if (Array.isArray(parsedPerfiles)) {
+                    parsedPerfiles.forEach(function(item) { encontrados.push(item); });
+                }
+            } catch (e) {
+            }
+        }
+
+        const paramUsuario = params.get("usuario");
+        if (paramUsuario) {
+            try {
+                const jsonUsuario = decodificarBase64Utf8(paramUsuario);
+                const parsedUsuario = JSON.parse(jsonUsuario);
+                if (parsedUsuario && typeof parsedUsuario === "object") {
+                    estadoSistema.usuarioActual = parsedUsuario;
+                }
+            } catch (e) {
+            }
+        }
+
+        return encontrados;
+    }
+
+    function cargarPerfilesDesdeEnlace() {
+        const registrosUrl = extraerRegistrosDesdeParametrosUrl();
+        const guardadosLocal = localStorage.getItem("mivida_perfiles_enlace");
+        let listaBase = [];
+
+        if (guardadosLocal) {
+            try {
+                const parsedLocal = JSON.parse(guardadosLocal);
+                if (Array.isArray(parsedLocal)) {
+                    listaBase = parsedLocal.slice();
+                }
+            } catch (e) {
+            }
+        }
+
+        registrosUrl.forEach(function(item) {
+            const normalizado = normalizarPerfil(item, listaBase.length);
+            if (!normalizado) {
+                return;
+            }
+            const idxExistente = listaBase.findIndex(function(p) { return p.id === normalizado.id; });
+            if (idxExistente >= 0) {
+                listaBase[idxExistente] = normalizado;
+            } else {
+                listaBase.push(normalizado);
+            }
+        });
+
+        estadoSistema.perfiles = listaBase;
+        localStorage.setItem("mivida_perfiles_enlace", JSON.stringify(estadoSistema.perfiles));
+
+        if (!estadoSistema.usuarioActual) {
+            const sesionGuardada = localStorage.getItem("mivida_usuario_activo");
+            if (sesionGuardada) {
+                try {
+                    estadoSistema.usuarioActual = JSON.parse(sesionGuardada);
+                } catch (e) {
+                }
+            } else if (estadoSistema.perfiles.length > 0) {
+                estadoSistema.usuarioActual = estadoSistema.perfiles[estadoSistema.perfiles.length - 1];
+            }
+        }
+
+        if (estadoSistema.usuarioActual) {
+            localStorage.setItem("mivida_usuario_activo", JSON.stringify(estadoSistema.usuarioActual));
+        }
+
+        const bloqueosGuardados = localStorage.getItem("mivida_bloqueos_contacto");
+        if (bloqueosGuardados) {
+            try {
+                estadoSistema.hilosBloqueados = JSON.parse(bloqueosGuardados) || {};
+            } catch (e) {
+            }
+        }
+    }
+
+    function escaparTexto(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto || "";
+        return div.innerHTML;
+    }
+
+    function claveHilo(emisorId, receptorId) {
+        return String(emisorId || "anonimo") + "__hacia__" + String(receptorId);
+    }
+
+    function estaBloqueado(emisorId, receptorId) {
+        return estadoSistema.hilosBloqueados[claveHilo(emisorId, receptorId)] === true;
+    }
+
+    function moverPerfil(indice, direccion) {
+        const nuevoIndice = indice + direccion;
+        if (nuevoIndice < 0 || nuevoIndice >= estadoSistema.perfiles.length) {
+            return;
+        }
+        const temp = estadoSistema.perfiles[indice];
+        estadoSistema.perfiles[indice] = estadoSistema.perfiles[nuevoIndice];
+        estadoSistema.perfiles[nuevoIndice] = temp;
+        localStorage.setItem("mivida_perfiles_enlace", JSON.stringify(estadoSistema.perfiles));
+        renderizarPerfiles();
+    }
+
+    function alternarExpansion(tarjeta) {
+        tarjeta.classList.toggle("expandida");
+    }
+
+    function construirResumenEmisor(emisor) {
+        if (!emisor) {
+            return "Usuario remitente sin datos detallados en el enlace.";
+        }
+        const lineas = [];
+        if (emisor.rol) {
+            lineas.push("Rol: " + emisor.rol);
+        }
+        if (emisor.nombreCompleto || emisor.nombre) {
+            lineas.push("Nombre: " + (emisor.nombreCompleto || emisor.nombre));
+        }
+        if (emisor.correoElectronico || emisor.correo) {
+            lineas.push("Correo: " + (emisor.correoElectronico || emisor.correo));
+        }
+        if (emisor.direccionMaps || emisor.direccion) {
+            lineas.push("Dirección: " + (emisor.direccionMaps || emisor.direccion));
+        }
+        if (emisor.telefono10Digitos || emisor.telefono) {
+            lineas.push("Teléfono: " + (emisor.telefono10Digitos || emisor.telefono));
+        }
+        if (emisor.descripcionServicios) {
+            lineas.push("Servicios: " + emisor.descripcionServicios);
+        }
+        if (emisor.tarifaHoraMXN) {
+            lineas.push("Tarifa por hora MXN: " + emisor.tarifaHoraMXN);
+        }
+        if (emisor.edad) {
+            lineas.push("Edad: " + emisor.edad);
+        }
+        if (emisor.sexo) {
+            lineas.push("Sexo: " + emisor.sexo);
+        }
+        if (emisor.nacionalidad) {
+            lineas.push("Nacionalidad: " + emisor.nacionalidad);
+        }
+        if (emisor.descripcionPadecimientos) {
+            lineas.push("Padecimientos: " + emisor.descripcionPadecimientos);
+        }
+        return lineas.join("\n");
+    }
+
+    function enviarMensajeContacto(perfilDestinoId, textoBoton) {
+        const destino = estadoSistema.perfiles.find(function(p) { return p.id === perfilDestinoId; });
+        if (!destino) {
+            return;
+        }
+        const emisor = estadoSistema.usuarioActual || { id: "visitante", nombre: "Usuario actual", rol: "usuario" };
+        const emisorId = emisor.id || emisor.correoElectronico || emisor.correo || "visitante";
+
+        if (estaBloqueado(emisorId, destino.id)) {
+            return;
+        }
+
+        estadoSistema.hilosBloqueados[claveHilo(emisorId, destino.id)] = true;
+        localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
+
+        const cuerpoCorreo = [
+            "Acción: " + textoBoton,
+            "Para: " + (destino.nombre || destino.id) + (destino.correo ? " (" + destino.correo + ")" : ""),
+            "--- Información compartida ---",
+            construirResumenEmisor(emisor)
+        ].join("\n");
+
+        estadoSistema.ultimoHiloPendiente = {
+            emisorId: emisorId,
+            receptorId: destino.id,
+            nombreReceptor: destino.nombre || destino.id
+        };
+
+        const bandeja = document.getElementById("bandejaCorreoSimulada");
+        const contenido = document.getElementById("contenidoCorreoSimulado");
+        const btnGracias = document.getElementById("btnGraciasCorreo");
+
+        contenido.textContent = cuerpoCorreo;
+        btnGracias.disabled = false;
+        bandeja.classList.add("visible");
+
+        renderizarPerfiles();
+    }
+
+    function confirmarGraciasDesdeCorreo() {
+        const hilo = estadoSistema.ultimoHiloPendiente;
+        if (!hilo) {
+            return;
+        }
+        delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
+        localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
+        estadoSistema.ultimoHiloPendiente = null;
+        document.getElementById("btnGraciasCorreo").disabled = true;
+        renderizarPerfiles();
+    }
+
+    function renderizarPerfiles() {
+        const contenedor = document.getElementById("contenedorPerfiles");
+        const estadoSesion = document.getElementById("estadoSesionActual");
+
+        if (estadoSistema.usuarioActual) {
+            const nombreActivo = estadoSistema.usuarioActual.nombreCompleto || estadoSistema.usuarioActual.nombre || "Usuario";
+            const rolActivo = estadoSistema.usuarioActual.rol || "";
+            estadoSesion.textContent = "Sesión activa desde enlace: " + nombreActivo + (rolActivo ? " (" + rolActivo + ")" : "");
+        } else {
+            estadoSesion.textContent = "Sin sesión activa en el enlace.";
+        }
+
+        contenedor.innerHTML = "";
+        if (estadoSistema.perfiles.length === 0) {
+            return;
+        }
+
+        const emisor = estadoSistema.usuarioActual || { id: "visitante" };
+        const emisorId = emisor.id || emisor.correoElectronico || emisor.correo || "visitante";
+
+        estadoSistema.perfiles.forEach(function(perfil, idx) {
+            const tarjeta = document.createElement("div");
+            tarjeta.className = "tarjeta-perfil";
+            tarjeta.onclick = function(e) {
+                if (e.target.closest("button")) {
+                    return;
+                }
+                alternarExpansion(tarjeta);
+            };
+
+            const esMedico = perfil.rol === "medico";
+            const claseTitulo = esMedico ? "titulo-rol-medico" : "titulo-rol-paciente";
+            const etiquetaRol = esMedico ? "Médico" : "Paciente";
+            const textoBoton = esMedico ? "Ayuda" : "Contáctame";
+            const bloqueado = estaBloqueado(emisorId, perfil.id);
+
+            let detalleHtml = "";
+            if (esMedico) {
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre) + '</div>';
+                if (perfil.direccion) {
+                    detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Dirección por maps:</span> ' + escaparTexto(perfil.direccion) + '</div>';
+                }
+                if (perfil.telefono) {
+                    detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Teléfono:</span> ' + escaparTexto(perfil.telefono) + '</div>';
+                }
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Descripción de servicios:</span> ' + escaparTexto(perfil.descripcionServicios) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Tarifa aproximada por hora (MXN):</span> ' + escaparTexto(perfil.tarifaHoraMXN) + '</div>';
+                if (perfil.tieneCedulaPdf) {
+                    detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Cédula profesional PDF:</span> <span class="dato-fosfo">contiene PDF</span></div>';
+                }
+                if (perfil.cedulaNumero) {
+                    detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Cédula profesional número:</span> <span class="dato-fosfo">' + escaparTexto(perfil.cedulaNumero) + '</span></div>';
+                }
+            } else {
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre) + '</div>';
+                if (perfil.direccion) {
+                    detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Dirección por maps:</span> ' + escaparTexto(perfil.direccion) + '</div>';
+                }
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Edad:</span> ' + escaparTexto(perfil.edad) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Sexo:</span> ' + escaparTexto(perfil.sexo) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nacionalidad:</span> ' + escaparTexto(perfil.nacionalidad) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Breve descripción de sus padecimientos:</span> ' + escaparTexto(perfil.padecimientos) + '</div>';
+            }
+
+            detalleHtml += '<button type="button" class="btn-contacto-accion" ' + (bloqueado ? "disabled" : "") + ' onclick="enviarMensajeContacto(\'' + escaparTexto(perfil.id) + '\', \'' + textoBoton + '\')">' + textoBoton + '</button>';
+            if (bloqueado) {
+                detalleHtml += '<div class="estado-contacto">Bloqueado para tu usuario hasta que el destinatario pulse Gracias en su correo.</div>';
+            }
+
+            tarjeta.innerHTML =
+                '<div class="cabecera-tarjeta">' +
+                    '<h2 class="' + claseTitulo + '">' + etiquetaRol + '</h2>' +
+                    '<div class="controles-orden">' +
+                        '<button type="button" class="btn-orden" onclick="moverPerfil(' + idx + ', -1)">Subir</button>' +
+                        '<button type="button" class="btn-orden" onclick="moverPerfil(' + idx + ', 1)">Bajar</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="resumen-compacto"><strong>' + escaparTexto(perfil.nombre) + '</strong> — Clic para ver detalles</div>' +
+                '<div class="detalle-expandido">' + detalleHtml + '</div>';
+
+            contenedor.appendChild(tarjeta);
+        });
+    }
+
+    cargarPerfilesDesdeEnlace();
+    renderizarPerfiles();
+</script>
+
+</body>
+</html>
