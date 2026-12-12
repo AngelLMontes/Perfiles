@@ -596,14 +596,14 @@
                     detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Cédula profesional número:</span> <span class="dato-fosfo">' + escaparTexto(perfil.cedulaNumero) + '</span></div>';
                 }
             } else {
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre || "No especificado") + '</div>';
                 if (perfil.direccion) {
                     detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Dirección por maps:</span> ' + escaparTexto(perfil.direccion) + '</div>';
                 }
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Edad:</span> ' + escaparTexto(perfil.edad) + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Sexo:</span> ' + escaparTexto(perfil.sexo) + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nacionalidad:</span> ' + escaparTexto(perfil.nacionalidad) + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Breve descripción de sus padecimientos:</span> ' + escaparTexto(perfil.padecimientos) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Edad:</span> ' + escaparTexto(perfil.edad || "No especificado") + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Sexo:</span> ' + escaparTexto(perfil.sexo || "No especificado") + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nacionalidad:</span> ' + escaparTexto(perfil.nacionalidad || "No especificado") + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Breve descripción de sus padecimientos:</span> ' + escaparTexto(perfil.padecimientos || "No especificado") + '</div>';
             }
 
             detalleHtml += '<button type="button" class="btn-contacto-accion" ' + (bloqueado ? "disabled" : "") + ' onclick="enviarMensajeContacto(\'' + escaparTexto(perfil.id) + '\', \'' + textoBoton + '\')">' + textoBoton + '</button>';
