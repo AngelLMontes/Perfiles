@@ -369,7 +369,7 @@
             }
         }
 
-       let respaldoRegistro = null;
+        let respaldoRegistro = null;
         const registroPrevio = localStorage.getItem("mivida_registro_completo");
         if (registroPrevio) {
             try {
@@ -378,8 +378,21 @@
             }
         }
 
+        if (respaldoRegistro && typeof respaldoRegistro === "object") {
+            const idRespaldo = respaldoRegistro.id || respaldoRegistro.correoElectronico || respaldoRegistro.correo || "";
+            const idxRespaldo = listaBase.findIndex(function(p) {
+                const idP = (p && (p.id || p.correoElectronico || p.correo)) || "";
+                return idRespaldo && idP === idRespaldo;
+            });
+            if (idxRespaldo >= 0) {
+                listaBase[idxRespaldo] = Object.assign({}, listaBase[idxRespaldo], respaldoRegistro);
+            }
+        }
+
         registrosUrl.forEach(function(item) {
-            const combinado = Object.assign({}, respaldoRegistro || {}, item || {});
+            const mismoId = respaldoRegistro && item &&
+                (respaldoRegistro.id || respaldoRegistro.correoElectronico) === (item.id || item.correoElectronico);
+            const combinado = Object.assign({}, mismoId ? respaldoRegistro : {}, item || {});
             const normalizado = normalizarPerfil(combinado, listaBase.length);
             if (!normalizado) {
                 return;
@@ -390,6 +403,10 @@
             } else {
                 listaBase.push(normalizado);
             }
+        });
+
+        listaBase = listaBase.map(function(item, indice) {
+            return normalizarPerfil(item, indice) || item;
         });
 
         estadoSistema.perfiles = listaBase;
