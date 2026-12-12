@@ -35,8 +35,10 @@
         }
         .imagen-portada {
             display: block;
-            max-width: 100%;
-            height: auto;
+            width: 100%;
+            max-width: 420px;
+            max-height: 220px;
+            object-fit: cover;
             border-radius: 10px;
             margin-bottom: 24px;
         }
@@ -239,7 +241,7 @@
 </div>
 
 <script>
-    const ENLACE_INICIAR_SESION = "aquí va enlace";
+    const ENLACE_INICIAR_SESION = "https://angellmontes.github.io/Entrada/";
 
     const estadoSistema = {
         perfiles: [],
@@ -300,10 +302,10 @@
             nombre: nombre,
             correo: correo,
             direccion: mostrarDireccion ? direccion : "",
-            edad: String(raw.edad || "").trim(),
-            sexo: String(raw.sexo || "").trim(),
-            nacionalidad: String(raw.nacionalidad || "").trim(),
-            padecimientos: String(raw.descripcionPadecimientos || raw.padecimientos || raw.descripcion || "").trim()
+            edad: String(raw.edad || raw.edadPaciente || "").trim(),
+            sexo: String(raw.sexo || raw.sexoPaciente || "").trim(),
+            nacionalidad: String(raw.nacionalidad || raw.nacionalidadPaciente || "").trim(),
+            padecimientos: String(raw.descripcionPadecimientos || raw.padecimientos || raw.sintomas || raw.descripcion || "").trim()
         };
     }
 
@@ -367,14 +369,24 @@
             }
         }
 
+       let respaldoRegistro = null;
+        const registroPrevio = localStorage.getItem("mivida_registro_completo");
+        if (registroPrevio) {
+            try {
+                respaldoRegistro = JSON.parse(registroPrevio);
+            } catch (e) {
+            }
+        }
+
         registrosUrl.forEach(function(item) {
-            const normalizado = normalizarPerfil(item, listaBase.length);
+            const combinado = Object.assign({}, respaldoRegistro || {}, item || {});
+            const normalizado = normalizarPerfil(combinado, listaBase.length);
             if (!normalizado) {
                 return;
             }
             const idxExistente = listaBase.findIndex(function(p) { return p.id === normalizado.id; });
             if (idxExistente >= 0) {
-                listaBase[idxExistente] = normalizado;
+                listaBase[idxExistente] = Object.assign({}, listaBase[idxExistente], normalizado);
             } else {
                 listaBase.push(normalizado);
             }
