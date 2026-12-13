@@ -529,12 +529,6 @@
             "--- Información compartida ---",
             construirResumenEmisor(emisor)
         ].join("\n");
-        const cuerpoCorreo = [
-            "Acción: " + textoBoton,
-            "Para: " + (destino.nombre || destino.id) + (destino.correo ? " (" + destino.correo + ")" : ""),
-            "--- Información compartida ---",
-            construirResumenEmisor(emisor)
-        ].join("\n");
 
         if (destino.correo) {
             const correoEmisor = emisor.correoElectronico || emisor.correo || "";
