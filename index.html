@@ -529,7 +529,38 @@
             "--- Información compartida ---",
             construirResumenEmisor(emisor)
         ].join("\n");
+        const cuerpoCorreo = [
+            "Acción: " + textoBoton,
+            "Para: " + (destino.nombre || destino.id) + (destino.correo ? " (" + destino.correo + ")" : ""),
+            "--- Información compartida ---",
+            construirResumenEmisor(emisor)
+        ].join("\n");
 
+        if (destino.correo) {
+            const correoEmisor = emisor.correoElectronico || emisor.correo || "";
+            fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    para: destino.correo,
+                    responderA: correoEmisor,
+                    asunto: "Contacto MiVidaonline - " + (destino.nombre || destino.id),
+                    mensaje: cuerpoCorreo
+                })
+            }).catch(function() {});
+        }
+```[cite: 5]
+
+### Cómo debe quedar el final de `construirResumenEmisor`
+
+```javascript
+        const textoPadecimientos = emisor.descripcionPadecimientos || emisor.padecimientos || "";
+        if (textoPadecimientos) {
+            lineas.push("Padecimientos: " + textoPadecimientos);
+        }
+        return lineas.join("\n");
+    }
         estadoSistema.ultimoHiloPendiente = {
             emisorId: emisorId,
             receptorId: destino.id,
