@@ -243,16 +243,16 @@
 <script>
     const ENLACE_INICIAR_SESION = "https://angellmontes.github.io/Entrada/";
 
+function irAIniciarSesion() {
+    window.location.assign(ENLACE_INICIAR_SESION);
+}
+
     const estadoSistema = {
         perfiles: [],
         usuarioActual: null,
         hilosBloqueados: {},
         ultimoHiloPendiente: null
     };
-
-    function irAIniciarSesion() {
-        window.location.href = ENLACE_INICIAR_SESION;
-    }
 
     function decodificarBase64Utf8(textoBase64) {
         const normalizado = decodeURIComponent(textoBase64);
@@ -523,12 +523,49 @@
         estadoSistema.hilosBloqueados[claveHilo(emisorId, destino.id)] = true;
         localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
 
-        const cuerpoCorreo = [
+        function construirDatosCompartidosPorRol(emisor, destino, textoBoton) {
+    const rolEmisor = String((emisor && emisor.rol) || "").toLowerCase();
+    const emisorEsMedico = rolEmisor.includes("med");
+    const emisorEsPaciente = rolEmisor.includes("pac");
+
+    if (emisorEsMedico && destino.rol === "paciente") {
+        return {
+            asunto: "Contacto clínico MiVida online - " + (destino.nombre || destino.id),
+            cuerpo: [
+                "Acción: " + textoBoton,
+                "Médico remitente: " + (emisor.nombreCompleto || emisor.nombre || "No especificado"),
+                "Correo médico: " + (emisor.correoElectronico || emisor.correo || "No especificado"),
+                "Paciente destino: " + (destino.nombre || destino.id),
+                "--- Información del paciente ---",
+                construirResumenEmisor(destino)
+            ].join("\n")
+        };
+    }
+
+    if (emisorEsPaciente && destino.rol === "medico") {
+        return {
+            asunto: "Solicitud de consulta remota MiVida online - " + (destino.nombre || destino.id),
+            cuerpo: [
+                "Acción: " + textoBoton,
+                "Paciente remitente: " + (emisor.nombreCompleto || emisor.nombre || "No especificado"),
+                "Correo paciente: " + (emisor.correoElectronico || emisor.correo || "No especificado"),
+                "Médico destino: " + (destino.nombre || destino.id),
+                "--- Información del médico ---",
+                construirResumenEmisor(destino)
+            ].join("\n")
+        };
+    }
+
+    return {
+        asunto: "Contacto MiVida online - " + (destino.nombre || destino.id),
+        cuerpo: [
             "Acción: " + textoBoton,
             "Para: " + (destino.nombre || destino.id) + (destino.correo ? " (" + destino.correo + ")" : ""),
             "--- Información compartida ---",
             construirResumenEmisor(emisor)
-        ].join("\n");
+        ].join("\n")
+    };
+}
 
         if (destino.correo) {
             const correoEmisor = emisor.correoElectronico || emisor.correo || "";
@@ -573,16 +610,29 @@
     }
 
     function confirmarGraciasDesdeCorreo() {
-        const hilo = estadoSistema.ultimoHiloPendiente;
-        if (!hilo) {
-            return;
-        }
-        delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
-        localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
-        estadoSistema.ultimoHiloPendiente = null;
-        document.getElementById("btnGraciasCorreo").disabled = true;
-        renderizarPerfiles();
+    const hilo = estadoSistema.ultimoHiloPendiente;
+    if (!hilo) {
+        return;
     }
+    delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
+    localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
+
+    fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+            evento: "gracias_desbloqueo",
+            emisorId: hilo.emisorId,
+            receptorId: hilo.receptorId,
+            destinatario: hilo.nombreReceptor
+        })
+    }).catch(function() {});
+
+    estadoSistema.ultimoHiloPendiente = null;
+    document.getElementById("btnGraciasCorreo").disabled = true;
+    renderizarPerfiles();
+}
 
     function renderizarPerfiles() {
         const contenedor = document.getElementById("contenedorPerfiles");
