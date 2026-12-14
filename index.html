@@ -545,10 +545,11 @@
 
     function confirmarGraciasDesdeCorreo() {
         const hilo = estadoSistema.ultimoHiloPendiente;
-        if (!hilo) {
-            return;
+        if (hilo) {
+            delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
+            localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
         }
-        delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
+        estadoSistema.hilosBloqueados = {};
         localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
 
         fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
@@ -557,14 +558,28 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
                 evento: "gracias",
-                emisorId: hilo.emisorId,
-                receptorId: hilo.receptorId,
-                destinatario: hilo.nombreReceptor
+                emisorId: hilo ? hilo.emisorId : "",
+                receptorId: hilo ? hilo.receptorId : "",
+                destinatario: hilo ? hilo.nombreReceptor : ""
             })
         }).catch(function() {});
 
         estadoSistema.ultimoHiloPendiente = null;
-        document.getElementById("btnGraciasCorreo").disabled = true;
+
+        const bandeja = document.getElementById("bandejaCorreoSimulada");
+        const contenido = document.getElementById("contenidoCorreoSimulado");
+        const btnGracias = document.getElementById("btnGraciasCorreo");
+
+        if (contenido) {
+            contenido.textContent = "";
+        }
+        if (btnGracias) {
+            btnGracias.disabled = true;
+        }
+        if (bandeja) {
+            bandeja.classList.remove("visible");
+        }
+
         renderizarPerfiles();
     }
 
