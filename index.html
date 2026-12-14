@@ -242,17 +242,16 @@
 
 <script>
     const ENLACE_INICIAR_SESION = "https://angellmontes.github.io/Entrada/";
-
-function irAIniciarSesion() {
-    window.location.assign(ENLACE_INICIAR_SESION);
-}
-
     const estadoSistema = {
         perfiles: [],
         usuarioActual: null,
         hilosBloqueados: {},
         ultimoHiloPendiente: null
     };
+
+    function irAIniciarSesion() {
+        window.location.href = ENLACE_INICIAR_SESION;
+    }
 
     function decodificarBase64Utf8(textoBase64) {
         const normalizado = decodeURIComponent(textoBase64);
@@ -302,10 +301,10 @@ function irAIniciarSesion() {
             nombre: nombre,
             correo: correo,
             direccion: mostrarDireccion ? direccion : "",
-            edad: String(raw.edad || raw.edadPaciente || "").trim(),
-            sexo: String(raw.sexo || raw.sexoPaciente || "").trim(),
-            nacionalidad: String(raw.nacionalidad || raw.nacionalidadPaciente || "").trim(),
-            padecimientos: String(raw.descripcionPadecimientos || raw.padecimientos || raw.sintomas || raw.descripcion || "").trim()
+            edad: String(raw.edad || "").trim(),
+            sexo: String(raw.sexo || "").trim(),
+            nacionalidad: String(raw.nacionalidad || "").trim(),
+            padecimientos: String(raw.descripcionPadecimientos || raw.padecimientos || raw.descripcion || "").trim()
         };
     }
 
@@ -369,44 +368,17 @@ function irAIniciarSesion() {
             }
         }
 
-        let respaldoRegistro = null;
-        const registroPrevio = localStorage.getItem("mivida_registro_completo");
-        if (registroPrevio) {
-            try {
-                respaldoRegistro = JSON.parse(registroPrevio);
-            } catch (e) {
-            }
-        }
-
-        if (respaldoRegistro && typeof respaldoRegistro === "object") {
-            const idRespaldo = respaldoRegistro.id || respaldoRegistro.correoElectronico || respaldoRegistro.correo || "";
-            const idxRespaldo = listaBase.findIndex(function(p) {
-                const idP = (p && (p.id || p.correoElectronico || p.correo)) || "";
-                return idRespaldo && idP === idRespaldo;
-            });
-            if (idxRespaldo >= 0) {
-                listaBase[idxRespaldo] = Object.assign({}, listaBase[idxRespaldo], respaldoRegistro);
-            }
-        }
-
         registrosUrl.forEach(function(item) {
-            const mismoId = respaldoRegistro && item &&
-                (respaldoRegistro.id || respaldoRegistro.correoElectronico) === (item.id || item.correoElectronico);
-            const combinado = Object.assign({}, mismoId ? respaldoRegistro : {}, item || {});
-            const normalizado = normalizarPerfil(combinado, listaBase.length);
+            const normalizado = normalizarPerfil(item, listaBase.length);
             if (!normalizado) {
                 return;
             }
             const idxExistente = listaBase.findIndex(function(p) { return p.id === normalizado.id; });
             if (idxExistente >= 0) {
-                listaBase[idxExistente] = Object.assign({}, listaBase[idxExistente], normalizado);
+                listaBase[idxExistente] = normalizado;
             } else {
                 listaBase.push(normalizado);
             }
-        });
-
-        listaBase = listaBase.map(function(item, indice) {
-            return normalizarPerfil(item, indice) || item;
         });
 
         estadoSistema.perfiles = listaBase;
@@ -523,75 +495,37 @@ function irAIniciarSesion() {
         estadoSistema.hilosBloqueados[claveHilo(emisorId, destino.id)] = true;
         localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
 
-        function construirDatosCompartidosPorRol(emisor, destino, textoBoton) {
-    const rolEmisor = String((emisor && emisor.rol) || "").toLowerCase();
-    const emisorEsMedico = rolEmisor.includes("med");
-    const emisorEsPaciente = rolEmisor.includes("pac");
+        const rolEmisor = String((emisor && emisor.rol) || "").toLowerCase();
+        const emisorEsMedico = rolEmisor.includes("med");
+        const emisorEsPaciente = rolEmisor.includes("pac");
+        const datosCompartidos = (emisorEsMedico && destino.rol === "paciente")
+            ? construirResumenEmisor(destino)
+            : (emisorEsPaciente && destino.rol === "medico")
+                ? construirResumenEmisor(destino)
+                : construirResumenEmisor(emisor);
 
-    if (emisorEsMedico && destino.rol === "paciente") {
-        return {
-            asunto: "Contacto clínico MiVida online - " + (destino.nombre || destino.id),
-            cuerpo: [
-                "Acción: " + textoBoton,
-                "Médico remitente: " + (emisor.nombreCompleto || emisor.nombre || "No especificado"),
-                "Correo médico: " + (emisor.correoElectronico || emisor.correo || "No especificado"),
-                "Paciente destino: " + (destino.nombre || destino.id),
-                "--- Información del paciente ---",
-                construirResumenEmisor(destino)
-            ].join("\n")
-        };
-    }
-
-    if (emisorEsPaciente && destino.rol === "medico") {
-        return {
-            asunto: "Solicitud de consulta remota MiVida online - " + (destino.nombre || destino.id),
-            cuerpo: [
-                "Acción: " + textoBoton,
-                "Paciente remitente: " + (emisor.nombreCompleto || emisor.nombre || "No especificado"),
-                "Correo paciente: " + (emisor.correoElectronico || emisor.correo || "No especificado"),
-                "Médico destino: " + (destino.nombre || destino.id),
-                "--- Información del médico ---",
-                construirResumenEmisor(destino)
-            ].join("\n")
-        };
-    }
-
-    return {
-        asunto: "Contacto MiVida online - " + (destino.nombre || destino.id),
-        cuerpo: [
+        const cuerpoCorreo = [
             "Acción: " + textoBoton,
+            "Emisor: " + (emisor.nombreCompleto || emisor.nombre || emisorId) + ((emisor.correoElectronico || emisor.correo) ? " (" + (emisor.correoElectronico || emisor.correo) + ")" : ""),
             "Para: " + (destino.nombre || destino.id) + (destino.correo ? " (" + destino.correo + ")" : ""),
             "--- Información compartida ---",
-            construirResumenEmisor(emisor)
-        ].join("\n")
-    };
-}
+            datosCompartidos
+        ].join("\n");
 
         if (destino.correo) {
-            const correoEmisor = emisor.correoElectronico || emisor.correo || "";
             fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
                 method: "POST",
                 mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({
                     para: destino.correo,
-                    responderA: correoEmisor,
-                    asunto: "Contacto MiVidaonline - " + (destino.nombre || destino.id),
+                    responderA: emisor.correoElectronico || emisor.correo || "",
+                    asunto: "MiVida online - " + textoBoton + " - " + (destino.nombre || destino.id),
                     mensaje: cuerpoCorreo
                 })
             }).catch(function() {});
         }
-```[cite: 5]
 
-### Cómo debe quedar el final de `construirResumenEmisor`
-
-```javascript
-        const textoPadecimientos = emisor.descripcionPadecimientos || emisor.padecimientos || "";
-        if (textoPadecimientos) {
-            lineas.push("Padecimientos: " + textoPadecimientos);
-        }
-        return lineas.join("\n");
-    }
         estadoSistema.ultimoHiloPendiente = {
             emisorId: emisorId,
             receptorId: destino.id,
@@ -610,29 +544,29 @@ function irAIniciarSesion() {
     }
 
     function confirmarGraciasDesdeCorreo() {
-    const hilo = estadoSistema.ultimoHiloPendiente;
-    if (!hilo) {
-        return;
+        const hilo = estadoSistema.ultimoHiloPendiente;
+        if (!hilo) {
+            return;
+        }
+        delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
+        localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
+
+        fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                evento: "gracias",
+                emisorId: hilo.emisorId,
+                receptorId: hilo.receptorId,
+                destinatario: hilo.nombreReceptor
+            })
+        }).catch(function() {});
+
+        estadoSistema.ultimoHiloPendiente = null;
+        document.getElementById("btnGraciasCorreo").disabled = true;
+        renderizarPerfiles();
     }
-    delete estadoSistema.hilosBloqueados[claveHilo(hilo.emisorId, hilo.receptorId)];
-    localStorage.setItem("mivida_bloqueos_contacto", JSON.stringify(estadoSistema.hilosBloqueados));
-
-    fetch("https://script.google.com/macros/s/AKfycbwDGDnJY1w0yHP5_TgYkniApP_Lz9bfPdG1Pkbt7SesI78AII-3BqYpZipI3qhkq0qY/exec", {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-            evento: "gracias_desbloqueo",
-            emisorId: hilo.emisorId,
-            receptorId: hilo.receptorId,
-            destinatario: hilo.nombreReceptor
-        })
-    }).catch(function() {});
-
-    estadoSistema.ultimoHiloPendiente = null;
-    document.getElementById("btnGraciasCorreo").disabled = true;
-    renderizarPerfiles();
-}
 
     function renderizarPerfiles() {
         const contenedor = document.getElementById("contenedorPerfiles");
@@ -688,14 +622,14 @@ function irAIniciarSesion() {
                     detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Cédula profesional número:</span> <span class="dato-fosfo">' + escaparTexto(perfil.cedulaNumero) + '</span></div>';
                 }
             } else {
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre || "No especificado") + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nombre:</span> ' + escaparTexto(perfil.nombre) + '</div>';
                 if (perfil.direccion) {
                     detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Dirección por maps:</span> ' + escaparTexto(perfil.direccion) + '</div>';
                 }
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Edad:</span> ' + escaparTexto(perfil.edad || "No especificado") + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Sexo:</span> ' + escaparTexto(perfil.sexo || "No especificado") + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nacionalidad:</span> ' + escaparTexto(perfil.nacionalidad || "No especificado") + '</div>';
-                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Breve descripción de sus padecimientos:</span> ' + escaparTexto(perfil.padecimientos || "No especificado") + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Edad:</span> ' + escaparTexto(perfil.edad) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Sexo:</span> ' + escaparTexto(perfil.sexo) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Nacionalidad:</span> ' + escaparTexto(perfil.nacionalidad) + '</div>';
+                detalleHtml += '<div class="dato-fila"><span class="dato-etiqueta">Breve descripción de sus padecimientos:</span> ' + escaparTexto(perfil.padecimientos) + '</div>';
             }
 
             detalleHtml += '<button type="button" class="btn-contacto-accion" ' + (bloqueado ? "disabled" : "") + ' onclick="enviarMensajeContacto(\'' + escaparTexto(perfil.id) + '\', \'' + textoBoton + '\')">' + textoBoton + '</button>';
